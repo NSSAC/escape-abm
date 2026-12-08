@@ -28,7 +28,8 @@ The ESCAPE compiler itself is written in Python.
 
 ## Documentation
 
+* [Tutorial: Run example 1 from the command line](docs/tutorial-run-example1-from-the-command-line.md)
+* [Tutorial: Run example 1 on Rivanna](docs/tutorial-run-example1-on-rivanna.md)
 * [Howto setup Jupyter Lab for local ESCAPE development](docs/howto-setup-jupyterlab-locally.md)
-* [Howto setup Jupyter Lab for ESCAPE development on Rivanna](docs/howto-setup-jupyterlab-on-rivanna.md)
 * [Example 1: In-school NPIs](examples/run-example1.ipynb)
 * [ESCAPE model repository](https://github.com/NSSAC/escape-abm-models)
