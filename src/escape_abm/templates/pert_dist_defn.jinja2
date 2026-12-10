@@ -1,0 +1,7 @@
+float_type {{ name | mangle }}() {
+    return sample_pert(
+        {{ min | expression }},
+        {{ mode | expression }},
+        {{ max | expression }},
+        {{ gamma | expression }});
+}

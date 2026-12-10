@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "escape-abm"
-version = "0.1.1"
+version = "0.2.1"
 authors = [
   { name="Parantapa Bhattacharya", email="parantapa@virginia.edu" },
 ]
@@ -22,7 +22,7 @@ dependencies = [
     "platformdirs",
     "rich",
     "tree-sitter",
-    "tree-sitter-esl",
+    "tree-sitter-esl>=0.0.5",
     "jinja2",
     "pygls",
     "platformdirs",

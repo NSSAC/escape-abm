@@ -1,0 +1,5 @@
+float_type {{ name | mangle }}() {
+    return sample_gamma(
+        {{ shape | expression }},
+        {{ scale | expression }});
+}

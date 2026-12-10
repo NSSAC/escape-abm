@@ -565,7 +565,73 @@ class UniformDist(BaseModel):
 register_parser("uniform_dist", UniformDist.make)
 
 
-Distribution = DiscreteDist | NormalDist | UniformDist
+class GammaDist(BaseModel):
+    name: str
+    shape: Expression
+    scale: Expression
+    pos: SourcePosition | None = Field(default=None, repr=False)
+
+    @classmethod
+    def make(cls, node: PTNode, scope: Scope) -> GammaDist:
+        name = node.field("name").text
+        shape = parse(node.field("shape"), scope)
+        scale = parse(node.field("scale"), scope)
+        obj = cls(name=name, shape=shape, scale=scale, pos=node.pos)
+        scope.define(name, obj)
+        return obj
+
+
+register_parser("gamma_dist", GammaDist.make)
+
+
+class ExponentialDist(BaseModel):
+    name: str
+    mean: Expression
+    pos: SourcePosition | None = Field(default=None, repr=False)
+
+    @classmethod
+    def make(cls, node: PTNode, scope: Scope) -> ExponentialDist:
+        name = node.field("name").text
+        mean = parse(node.field("mean"), scope)
+        obj = cls(name=name, mean=mean, pos=node.pos)
+        scope.define(name, obj)
+        return obj
+
+
+register_parser("exponential_dist", ExponentialDist.make)
+
+
+class PertDist(BaseModel):
+    """Modified PERT distribution."""
+
+    name: str
+    min: Expression
+    mode: Expression
+    max: Expression
+    gamma: Expression
+    pos: SourcePosition | None = Field(default=None, repr=False)
+
+    @classmethod
+    def make(cls, node: PTNode, scope: Scope) -> PertDist:
+        name = node.field("name").text
+        min = parse(node.field("min"), scope)
+        mode = parse(node.field("mode"), scope)
+        max = parse(node.field("max"), scope)
+
+        gamma = node.maybe_field("gamma")
+        gamma = 4.0 if gamma is None else parse(gamma, scope)
+
+        obj = cls(name=name, min=min, mode=mode, max=max, gamma=gamma, pos=node.pos)
+        scope.define(name, obj)
+        return obj
+
+
+register_parser("pert_dist", PertDist.make)
+
+
+Distribution = (
+    DiscreteDist | NormalDist | UniformDist | GammaDist | ExponentialDist | PertDist
+)
 
 
 def parse_distributions(node: PTNode, scope: Scope) -> list[Distribution]:
@@ -1548,6 +1614,9 @@ class Source(BaseModel):
     normal_dists: list[NormalDist]
     uniform_dists: list[UniformDist]
     discrete_dists: list[DiscreteDist]
+    gamma_dists: list[GammaDist]
+    exponential_dists: list[ExponentialDist]
+    pert_dists: list[PertDist]
     contagions: list[Contagion]
     nodesets: list[NodeSet]
     edgesets: list[EdgeSet]
@@ -1589,6 +1658,9 @@ class Source(BaseModel):
         normal_dists = [d for d in distributions if isinstance(d, NormalDist)]
         uniform_dists = [d for d in distributions if isinstance(d, UniformDist)]
         discrete_dists = [d for d in distributions if isinstance(d, DiscreteDist)]
+        gamma_dists = [d for d in distributions if isinstance(d, GammaDist)]
+        exponential_dists = [d for d in distributions if isinstance(d, ExponentialDist)]
+        pert_dists = [d for d in distributions if isinstance(d, PertDist)]
 
         contagions = children["contagion"]
 
@@ -1634,6 +1706,9 @@ class Source(BaseModel):
             normal_dists=normal_dists,
             uniform_dists=uniform_dists,
             discrete_dists=discrete_dists,
+            gamma_dists=gamma_dists,
+            exponential_dists=exponential_dists,
+            pert_dists=pert_dists,
             contagions=contagions,
             nodesets=nodesets,
             edgesets=edgesets,

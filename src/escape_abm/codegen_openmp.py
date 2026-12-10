@@ -159,6 +159,12 @@ def cref_str(x: ast.CValueRef) -> str:
             return mangle(x.name)
         case ast.DiscreteDist():
             return mangle(x.name)
+        case ast.GammaDist():
+            return mangle(x.name)
+        case ast.ExponentialDist():
+            return mangle(x.name)
+        case ast.PertDist():
+            return mangle(x.name)
         case _ as unexpected:
             assert_never(unexpected)
 
@@ -329,7 +335,14 @@ def fn_expression_str(e: ast.Expression, fn_param: str) -> str:
             match r.value:
                 case ast.Function() as f:
                     return cref_str(f) + f"({ fn_param })"
-                case ast.NormalDist() | ast.DiscreteDist() | ast.UniformDist() as d:
+                case (
+                    ast.NormalDist()
+                    | ast.DiscreteDist()
+                    | ast.UniformDist()
+                    | ast.GammaDist()
+                    | ast.ExponentialDist()
+                    | ast.PertDist()
+                ) as d:
                     return cref_str(d) + "()"
 
     return expression_str(e)
@@ -487,6 +500,21 @@ def discrete_dist_defn_str(x: ast.DiscreteDist) -> str:
     probs = [str(p) for p in table.probs]
     alias = [str(p) for p in table.alias]
     return render("discrete_dist_defn", probs=probs, alias=alias, **asdict(x))
+
+
+@register_filter("gamma_dist_defn")
+def gamma_dist_defn_str(x: ast.GammaDist) -> str:
+    return render("gamma_dist_defn", **asdict(x))
+
+
+@register_filter("exponential_dist_defn")
+def exponential_dist_defn_str(x: ast.ExponentialDist) -> str:
+    return render("exponential_dist_defn", **asdict(x))
+
+
+@register_filter("pert_dist_defn")
+def pert_dist_defn_str(x: ast.PertDist) -> str:
+    return render("pert_dist_defn", **asdict(x))
 
 
 @register_filter("select_statement_defn")

@@ -355,8 +355,57 @@ struct ThreadRndState {
     }
 };
 
-static std::uniform_real_distribution<float_type> uniform01{0.0, 1.0};
-static std::normal_distribution<float_type> normal01{0.0, 1.0};
+static float_type sample_uniform01() {
+    std::uniform_real_distribution<float_type> dist{0.0, 1.0};
+    return dist(*THREAD_RND_STATE);
+}
+
+static float_type sample_normal01() {
+    std::normal_distribution<float_type> dist{0.0, 1.0};
+    return dist(*THREAD_RND_STATE);
+}
+
+[[noreturn]] static void invalid_dist_params(const char* dist) {
+    fmt::print(stderr, "Invalid parameters for {} distribution\n", dist);
+    std::abort();
+}
+
+static float_type sample_gamma(double shape, double scale) {
+    // Negated so that NaN is also rejected.
+    if (!(shape > 0.0 && scale > 0.0)) {
+        invalid_dist_params("gamma");
+    }
+
+    std::gamma_distribution<double> dist{shape, scale};
+    return dist(*THREAD_RND_STATE);
+}
+
+static float_type sample_exponential(double mean) {
+    if (!(mean > 0.0)) {
+        invalid_dist_params("exponential");
+    }
+
+    std::exponential_distribution<double> dist{1.0 / mean};
+    return dist(*THREAD_RND_STATE);
+}
+
+// Modified PERT distribution.
+static float_type sample_pert(double min, double mode, double max, double gamma) {
+    if (!(min <= mode && mode <= max && gamma >= 0.0)) {
+        invalid_dist_params("pert");
+    }
+    if (min == max) {
+        return min;
+    }
+
+    const double range = max - min;
+    std::gamma_distribution<double> dist_x{1.0 + gamma * (mode - min) / range, 1.0};
+    std::gamma_distribution<double> dist_y{1.0 + gamma * (max - mode) / range, 1.0};
+
+    const double x = dist_x(*THREAD_RND_STATE);
+    const double y = dist_y(*THREAD_RND_STATE);
+    return min + range * (x / (x + y));
+}
 
 // ----------------------------------------------------------------------------
 // HDF5 helpers
@@ -577,7 +626,7 @@ static void par_sample_rel(Set* set, float_type prob) {
     size_type size = 0;
     for (size_type x = set->thread_start(); x < set->thread_end(); x++) {
         set->is_in[x] = 0;
-        if (uniform01(*THREAD_RND_STATE) < prob) {
+        if (sample_uniform01() < prob) {
             set->is_in[x] = 1;
             size += 1;
         }
@@ -596,7 +645,7 @@ static void par_sample_rel(Set* set, Set* parent, float_type prob) {
     for (size_type x = set->thread_start(); x < set->thread_end(); x++) {
         set->is_in[x] = 0;
         if (parent->is_in[x]) {
-            if (uniform01(*THREAD_RND_STATE) < prob) {
+            if (sample_uniform01() < prob) {
                 set->is_in[x] = 1;
                 size += 1;
             }
@@ -662,7 +711,7 @@ static void par_sample_abs(Set* set, size_type total_k) {
     for (size_type x = set->thread_start(); x < set->thread_end(); x++) {
         set->is_in[x] = 0;
         float_type p = float_type(remaining_k) / remaining_n;
-        if (uniform01(*THREAD_RND_STATE) < p) {
+        if (sample_uniform01() < p) {
             set->is_in[x] = 1;
             size += 1;
             remaining_k -= 1;
@@ -734,7 +783,7 @@ static void par_sample_abs(Set* set, Set* parent, size_type total_k) {
         set->is_in[x] = 0;
         if (parent->is_in[x]) {
             float_type p = float_type(remaining_k) / remaining_n;
-            if (uniform01(*THREAD_RND_STATE) < p) {
+            if (sample_uniform01() < p) {
                 set->is_in[x] = 1;
                 size += 1;
                 remaining_k -= 1;

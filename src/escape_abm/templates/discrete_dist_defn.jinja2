@@ -7,7 +7,7 @@ std::uniform_int_distribution<size_type> {{ name }}_INDEX_DIST { 0, {{ probs|len
 
 float_type {{ name | mangle }}() {
     auto i = {{ name }}_INDEX_DIST(*THREAD_RND_STATE);
-    const auto u = uniform01(*THREAD_RND_STATE);
+    const auto u = sample_uniform01();
 
     if ({{ name }}_PROBS[i] < u) {
         i = {{ name }}_ALIAS[i];

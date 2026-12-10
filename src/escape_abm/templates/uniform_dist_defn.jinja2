@@ -1,5 +1,5 @@
 float_type {{ name | mangle }}() {
-    auto ret = uniform01(*THREAD_RND_STATE);
+    auto ret = sample_uniform01();
     auto low = {{ low | expression }} ;
     auto high = {{ high | expression }} ;
 

@@ -50,7 +50,7 @@ void {{ name | mangle }}_transition_node(const node_index_type v, const float_ty
             {% endif %}
             {% endfor %}
 
-            auto p = uniform01(*THREAD_RND_STATE);
+            auto p = sample_uniform01();
             p *= cum_probs[{{ mt.num_exits }} - 1];
 
             {% for i in range(mt.num_exits) %}
@@ -115,13 +115,13 @@ void {{ name | mangle }}_transmit(const node_index_type v) {
     }
     tprob = 1.0 - tprob;
 
-    auto prob = uniform01(*THREAD_RND_STATE);
+    auto prob = sample_uniform01();
     if (prob >= tprob) {
         return;
     }
 
     auto esel = NUM_EDGES;
-    auto esel_weight = uniform01(*THREAD_RND_STATE) * tprob_sum;
+    auto esel_weight = sample_uniform01() * tprob_sum;
     tprob_sum = 0.0;
     for (size_type e = start; e < end; e++) {
         auto p = EDGE_TABLE->{{ name | mangle }}_transmission_prob[e];

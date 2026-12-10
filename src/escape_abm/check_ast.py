@@ -395,9 +395,58 @@ def check_contagion(c: ast.Contagion):
     check_enabled(c.enabled)
 
 
+def literal_value(e: ast.Expression) -> int | float | None:
+    """Return the value of a numeric literal, or None for any other expression."""
+    match e:
+        case bool():
+            return None
+        case int() | float():
+            return e
+        case ast.ParenthesizedExpression():
+            return literal_value(e.expression)
+        case ast.UnaryExpression(operator="-"):
+            value = literal_value(e.argument)
+            return None if value is None else -value
+
+    return None
+
+
+# Parameters that are not literals are checked by the simulator when it samples.
+def check_distribution(d: ast.GammaDist | ast.ExponentialDist | ast.PertDist):
+    def check_positive(name: str, e: ast.Expression):
+        value = literal_value(e)
+        with err_desc(f"Distribution parameter '{name}' must be positive.", d.pos):
+            assert value is None or value > 0
+
+    def check_ordered(name1: str, e1: ast.Expression, name2: str, e2: ast.Expression):
+        value1, value2 = literal_value(e1), literal_value(e2)
+        with err_desc(
+            f"Distribution parameter '{name1}' can't be greater than '{name2}'.", d.pos
+        ):
+            assert value1 is None or value2 is None or value1 <= value2
+
+    match d:
+        case ast.GammaDist():
+            check_positive("shape", d.shape)
+            check_positive("scale", d.scale)
+        case ast.ExponentialDist():
+            check_positive("mean", d.mean)
+        case ast.PertDist():
+            check_ordered("min", d.min, "mode", d.mode)
+            check_ordered("mode", d.mode, "max", d.max)
+            check_ordered("min", d.min, "max", d.max)
+
+            gamma = literal_value(d.gamma)
+            with err_desc("Distribution parameter 'gamma' can't be negative.", d.pos):
+                assert gamma is None or gamma >= 0
+
+
 def check_ast(source: ast.Source):
     """Check the generated AST."""
     try:
+        for d in source.gamma_dists + source.exponential_dists + source.pert_dists:
+            check_distribution(d)
+
         for c in source.contagions:
             check_contagion(c)
 

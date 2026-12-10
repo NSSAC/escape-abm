@@ -1,5 +1,5 @@
 float_type {{ name | mangle }}() {
-    auto ret = normal01(*THREAD_RND_STATE);
+    auto ret = sample_normal01();
     ret *= {{ std | expression }} ;
     ret += {{ mean | expression }} ;
 
