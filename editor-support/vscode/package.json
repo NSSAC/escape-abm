@@ -1,0 +1,57 @@
+{
+  "name": "esl",
+  "displayName": "ESL",
+  "description": "Syntax highlighting for the Epidemic Simulator Language (ESL)",
+  "version": "0.1.0",
+  "publisher": "nssac",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NSSAC/escape-abm",
+    "directory": "editor-support/vscode"
+  },
+  "type": "module",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "esl",
+        "aliases": [
+          "ESL",
+          "esl"
+        ],
+        "extensions": [
+          ".esl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "esl",
+        "scopeName": "source.esl",
+        "path": "./syntaxes/esl.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test tests/highlight.test.ts",
+    "lint": "eslint . && tsc --noEmit",
+    "package": "vsce package --no-dependencies --skip-license"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.0"
+  }
+}

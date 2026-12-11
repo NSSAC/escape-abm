@@ -1,0 +1,3 @@
+# vsce needs this build only to sign extensions.
+allowBuilds:
+  '@vscode/vsce-sign': false

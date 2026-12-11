@@ -1,0 +1,7 @@
+node_modules/**
+tests/**
+.gitignore
+eslint.config.mjs
+tsconfig.json
+pnpm-lock.yaml
+pnpm-workspace.yaml

@@ -1,0 +1,333 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ESL",
+  "scopeName": "source.esl",
+  "comment": "The earliest match wins. If two rules match at the same position, the first rule in this list wins.",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#template"
+    },
+    {
+      "include": "#enum"
+    },
+    {
+      "include": "#transition"
+    },
+    {
+      "include": "#contextual"
+    },
+    {
+      "include": "#declaration"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#field"
+    },
+    {
+      "include": "#word"
+    },
+    {
+      "include": "#call"
+    },
+    {
+      "include": "#operator"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.esl",
+      "match": "#.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.esl",
+      "match": "\"(?:[^\"\\\\]|\\\\.)*\""
+    },
+    "template": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.template.esl",
+          "begin": "\\{%",
+          "end": "%\\}"
+        },
+        {
+          "name": "meta.preprocessor.template.esl",
+          "begin": "\\{\\{",
+          "end": "\\}\\}"
+        }
+      ]
+    },
+    "enum": {
+      "name": "meta.enum.esl",
+      "begin": "^\\s*(enum)\\s+([a-zA-Z]\\w*)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.esl"
+        },
+        "2": {
+          "name": "entity.name.type.esl"
+        }
+      },
+      "end": "\\b(end)\\b",
+      "endCaptures": {
+        "1": {
+          "name": "keyword.control.esl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#template"
+        },
+        {
+          "name": "variable.other.constant.esl",
+          "match": "\\b[a-zA-Z]\\w*"
+        }
+      ]
+    },
+    "transition": {
+      "comment": "States in transitions and transmissions.",
+      "match": "^\\s*([a-zA-Z]\\w*)((?:\\.[a-zA-Z]\\w*)*)\\s*(?:(=>)\\s*([a-zA-Z]\\w*)((?:\\.[a-zA-Z]\\w*)*)\\s*)?(->)\\s*([a-zA-Z]\\w*)",
+      "captures": {
+        "1": {
+          "name": "variable.other.constant.esl"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#field"
+            }
+          ]
+        },
+        "3": {
+          "name": "keyword.operator.esl"
+        },
+        "4": {
+          "name": "variable.other.constant.esl"
+        },
+        "5": {
+          "patterns": [
+            {
+              "include": "#field"
+            }
+          ]
+        },
+        "6": {
+          "name": "keyword.operator.esl"
+        },
+        "7": {
+          "name": "variable.other.constant.esl"
+        }
+      }
+    },
+    "contextual": {
+      "comment": "These words are also legal identifiers. The text on the same line tells them apart.",
+      "patterns": [
+        {
+          "match": "^\\s*(state\\s+type)\\s+([a-zA-Z]\\w*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            },
+            "2": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(discrete|normal|uniform|gamma|exponential|pert)\\s+([a-zA-Z]\\w*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            },
+            "2": {
+              "name": "entity.name.function.esl"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(transition|transmission)(?=\\s*(?:#|$))",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(susceptibility|infectivity|transmissibility|enabled)(?=\\s+\\w|\\s+\\.\\d|\\s*[\\[({])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            }
+          }
+        },
+        {
+          "match": "(?:^|,)\\s*(p|v|mean|std|min|max|low|high|shape|scale|mode|gamma|dwell)\\s*(=)(?!=)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            },
+            "2": {
+              "name": "keyword.operator.esl"
+            }
+          }
+        }
+      ]
+    },
+    "declaration": {
+      "patterns": [
+        {
+          "comment": "Fields of a node or an edge, with their annotations.",
+          "match": "^\\s*(?:(node|edge)\\s+)?(?!(?:else|default)\\b)[a-zA-Z]\\w*\\s*:\\s*([a-zA-Z]\\w*(?:\\.[a-zA-Z]\\w*)*)((?:\\s+(?:(?:(?:source|target)\\s+)?node\\s+key|static|save)\\b)*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            },
+            "2": {
+              "name": "entity.name.type.esl"
+            },
+            "3": {
+              "name": "storage.modifier.esl"
+            }
+          }
+        },
+        {
+          "match": "\\b(global|config|statistic|var)\\s+[a-zA-Z]\\w*\\s*:\\s*([a-zA-Z]\\w*(?:\\.[a-zA-Z]\\w*)*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            },
+            "2": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "[(,\\[]\\s*[a-zA-Z]\\w*\\s*:\\s*([a-zA-Z]\\w*(?:\\.[a-zA-Z]\\w*)*)",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "\\)\\s*(->)\\s*([a-zA-Z]\\w*(?:\\.[a-zA-Z]\\w*)*)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.esl"
+            },
+            "2": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "(->)\\s*([a-zA-Z]\\w*(?:\\.[a-zA-Z]\\w*)*)(?=\\s*\\])",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.esl"
+            },
+            "2": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "^\\s*(node|edge)\\b(?!\\s*[:.])",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            }
+          }
+        },
+        {
+          "match": ":\\s*(node|edge)\\b",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "(->)\\s*(node|edge)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.esl"
+            },
+            "2": {
+              "name": "entity.name.type.esl"
+            }
+          }
+        },
+        {
+          "match": "\\b(def)\\s+([a-zA-Z]\\w*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.esl"
+            },
+            "2": {
+              "name": "entity.name.function.esl"
+            }
+          }
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.esl",
+      "match": "(?:\\b\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"
+    },
+    "field": {
+      "match": "\\.\\s*([a-zA-Z]\\w*)",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.esl"
+        }
+      }
+    },
+    "word": {
+      "patterns": [
+        {
+          "name": "keyword.control.esl",
+          "match": "\\b(?:enum|global|config|statistic|distribution|contagion|nodeset|edgeset|def|var|end|if|elif|else|switch|case|default|while|pass|return|select|sample|apply|reduce|print)\\b"
+        },
+        {
+          "name": "keyword.operator.esl",
+          "match": "\\b(?:and|or|not)\\b"
+        },
+        {
+          "name": "constant.language.esl",
+          "match": "\\b(?:True|False|ABSOLUTE|RELATIVE|NUM_TICKS|CUR_TICK|NUM_NODES|NUM_EDGES|ALL_NODES|ALL_EDGES)\\b"
+        },
+        {
+          "name": "entity.name.type.esl",
+          "match": "\\b(?:int|i8|i16|i32|i64|uint|u8|u16|u32|u64|float|f32|f64|size|bool)\\b"
+        }
+      ]
+    },
+    "call": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.esl",
+          "match": "\\b(?:len|abs|min|max|exp|exp2|log|log2|pow|sin|cos)\\b(?=\\s*\\()"
+        },
+        {
+          "name": "entity.name.function.esl",
+          "match": "\\b[a-zA-Z]\\w*(?=\\s*\\()"
+        }
+      ]
+    },
+    "operator": {
+      "name": "keyword.operator.esl",
+      "match": "<-|->|=>|[-+*/%=!<>]=?"
+    }
+  }
+}

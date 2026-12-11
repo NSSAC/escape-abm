@@ -1,8 +1,8 @@
 # Editor support for ESL
 
-This directory has a Neovim plugin and an Emacs plugin.
-Both plugins highlight the syntax of `.esl` files.
-Neither plugin uses tree-sitter.
+This directory has plugins for Neovim, Emacs and Visual Studio Code.
+The plugins highlight the syntax of `.esl` files.
+They do not use tree-sitter.
 
 ## Install the Neovim plugin
 
@@ -41,6 +41,22 @@ As an alternative, Emacs can fetch the plugin from GitHub:
             :lisp-dir "editor-support/emacs"))
 ```
 
+## Install the Visual Studio Code extension
+
+You need Visual Studio Code 1.80 or later, Node.js 24 or later, and pnpm.
+
+1. Go to the root of this repository.
+2. Build the extension and install it:
+
+   ```sh
+   cd editor-support/vscode
+   pnpm install
+   pnpm run package
+   code --install-extension esl-0.1.0.vsix
+   ```
+
+3. Open an `.esl` file.
+
 ## Known limits
 
 * An assignment such as `scale = 2` at the start of a line in a function
@@ -55,9 +71,11 @@ Run these commands from the root of the repository:
 ```sh
 nvim --clean --headless -l editor-support/tests/test-neovim.lua
 emacs -Q --batch -l editor-support/tests/test-emacs.el -f ert-run-tests-batch-and-exit
+pnpm --dir editor-support/vscode install
+pnpm --dir editor-support/vscode test
 ```
 
-Both commands read `tests/highlight.esl`.
+The tests read `tests/highlight.esl`.
 In that file, a comment with a caret gives the expected class
 of the character above the caret.
-If you change a highlighting rule, change both plugins and this file.
+If you change a highlighting rule, change all the plugins and this file.
