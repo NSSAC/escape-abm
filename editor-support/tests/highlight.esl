@@ -1,0 +1,301 @@
+# Fixture for the highlighting tests.
+# A caret gives the class of the character above it, on the last code line.
+# "<-" gives the class of column 0.
+
+config user_flag: bool = True
+# <- keyword
+#      ^ none
+#                 ^ type
+#                      ^ operator
+#                        ^ constant
+global g1: custom_t = 1.0e-5
+# <- keyword
+#       ^ none
+#          ^ type
+#                     ^ number
+#                          ^ number
+statistic end_count: int = .5
+# <- keyword
+#         ^ none
+#                    ^ type
+#                          ^ number
+
+config enabled: bool = False
+#      ^ none
+#               ^ type
+
+node
+# <- keyword
+    pid: int static node key
+#   ^ none
+#        ^ type
+#            ^ annotation
+#                   ^ annotation
+#                        ^ annotation
+    gender: gender_t save # static
+#           ^ type
+#                    ^ annotation
+#                          ^ comment
+    mode: int
+#   ^ none
+    static: int
+#   ^ none
+end
+# <- keyword
+
+node pid2: pid_t node key ; end
+# <- keyword
+#    ^ none
+#          ^ type
+#                ^ annotation
+#                           ^ keyword
+
+edge
+# <- keyword
+    target_pid: int target node key
+#   ^ none
+#                   ^ annotation
+#                               ^ annotation
+    source_pid: int source node key
+#                   ^ annotation
+end
+
+enum c1_state_t
+# <- keyword
+#    ^ type
+    S, E, # not the end
+#   ^ constant
+#    ^ none
+#      ^ constant
+#               ^ comment
+    I1
+#   ^ constant
+end
+# <- keyword
+
+enum one_line_t A, B end
+#    ^ type
+#               ^ constant
+#                  ^ constant
+#                    ^ keyword
+
+contagion c1
+# <- keyword
+#         ^ none
+    state type c1_state_t
+#   ^ keyword
+#         ^ keyword
+#              ^ type
+
+    transition # comment
+#   ^ keyword
+#              ^ comment
+        E -> I1, p = 0.65, dwell = normal5
+#       ^ constant
+#         ^ operator
+#            ^ constant
+#                ^ keyword
+#                  ^ operator
+#                    ^ number
+#                          ^ keyword
+#                                  ^ none
+        I1 -> S, dwell = [n: node -> int](n.dwell)
+#       ^ constant
+#                ^ keyword
+#                            ^ type
+#                                    ^ type
+#                                           ^ field
+    end
+
+    transmission
+#   ^ keyword
+        I1 => S -> E
+#       ^ constant
+#          ^ operator
+#             ^ constant
+#               ^ operator
+#                  ^ constant
+    end
+#   ^ keyword
+
+    susceptibility 1.0
+#   ^ keyword
+#                  ^ number
+    infectivity c1_infectivity
+#   ^ keyword
+#               ^ none
+    transmissibility [e: edge -> float](e.p)
+#   ^ keyword
+#                        ^ type
+#                                         ^ field
+    enabled {{ enabled_fn }}
+#   ^ keyword
+#              ^ template
+end
+
+distribution
+# <- keyword
+    discrete fixed1
+#   ^ keyword
+#            ^ function
+        p = 0.175, v = 1
+#       ^ keyword
+#           ^ number
+#                  ^ keyword
+    end
+    normal normal1
+#   ^ keyword
+#          ^ function
+        mean = 5., std = 1, min=0, max = 1e5
+#       ^ keyword
+#              ^ number
+#               ^ number
+#                  ^ keyword
+#                           ^ keyword
+#                                  ^ keyword
+#                                        ^ number
+    end
+    gamma gamma1
+#   ^ keyword
+#         ^ function
+        shape = 1, scale = 2
+#       ^ keyword
+#                  ^ keyword
+    end
+    uniform uniform01
+#   ^ keyword
+        low = 0, high = 1
+#       ^ keyword
+#                ^ keyword
+    end
+    exponential exp1
+#   ^ keyword
+#               ^ function
+        mean = 1
+    end
+    pert pert1
+#   ^ keyword
+        min = 0, mode = 1, max = 2, gamma = 4
+#       ^ keyword
+#                ^ keyword
+#                                   ^ keyword
+    end
+end
+
+nodeset vset1, vset2
+# <- keyword
+#       ^ none
+edgeset eset1
+# <- keyword
+
+def func(v: node, e: edge, x: custom_t) -> custom_t:
+# <- keyword
+#   ^ function
+#        ^ none
+#           ^ type
+#                    ^ type
+#                             ^ type
+#                                       ^ operator
+#                                          ^ type
+    var p: custom_t = v.c1.state + min(1, func(x))
+#   ^ keyword
+#       ^ none
+#          ^ type
+#                     ^ none
+#                       ^ field
+#                          ^ field
+#                                ^ operator
+#                                  ^ builtin
+#                                         ^ function
+#                                              ^ none
+    if not v.end and (mode == 1 or v.is_x >= -2):
+#   ^ keyword
+#      ^ operator
+#          ^ none
+#            ^ field
+#                ^ operator
+#                     ^ none
+#                          ^ operator
+#                             ^ number
+#                                            ^ operator
+#                                             ^ number
+        mode == 1
+#       ^ none
+        return CUR_TICK % 7
+#       ^ keyword
+#              ^ constant
+#                       ^ operator
+#                         ^ number
+    elif False:
+#   ^ keyword
+#        ^ constant
+        pass
+#       ^ keyword
+    else: x = 1
+#   ^ keyword
+#         ^ none
+    end
+    switch x:
+#   ^ keyword
+        case 1:
+#       ^ keyword
+            x *= 2
+#             ^ operator
+        default: x = 2
+#       ^ keyword
+#                ^ none
+    end
+    while True:
+#   ^ keyword
+        node.x = 1
+#       ^ none
+    end
+    transition = 1
+#   ^ none
+    enabled = 1
+#   ^ none
+    print("a # \" b", x) # text
+#   ^ keyword
+#         ^ string
+#            ^ string
+#                ^ string
+#                     ^ none
+#                        ^ comment
+    select(vset1, [n: node -> custom_t](n.c1.state == S))
+#   ^ keyword
+#          ^ none
+#                     ^ type
+#                             ^ type
+    sample(vset2, vset1, 5, ABSOLUTE)
+#   ^ keyword
+#                           ^ constant
+    apply(vset1, [n: node]{ n.c1.state = E ; })
+#   ^ keyword
+#                    ^ type
+#                                          ^ none
+    g1 <- reduce(ALL_NODES, func, +)
+#      ^ operator
+#         ^ keyword
+#                ^ constant
+#                                 ^ operator
+end
+
+def tmpl() -> int:
+    {% for tick, value in somedata %}
+#   ^ template
+#      ^ template
+#                                   ^ template
+    {% if a
+    and b %}
+#   ^ template
+#         ^ template
+    return {{ value }}
+#          ^ template
+#             ^ template
+    # comment {{ value }}
+#   ^ comment
+#                ^ comment
+    return len(vset1)
+#   ^ keyword
+#          ^ builtin
+end
